@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shop | Clickin Soft</title>
+  <meta name="description" content="Shop Clickin Soft drones, electric scooters, accessories and fixed-price IT service packages.">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop">
+<div id="site-header"></div>
+<main class="wrap" style="padding-bottom:96px">
+  <section class="page-hero" style="padding-bottom:0">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Shop</span></nav>
+    <h1>Shop</h1>
+    <p class="lead">Drones, scooters, accessories and IT packages. All prices include GST.</p>
+  </section>
+
+  <div class="toolbar">
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-cat="all">All</button>
+      <button class="tab" role="tab" data-cat="drones">Drones</button>
+      <button class="tab" role="tab" data-cat="e-mobility">E-Mobility</button>
+      <button class="tab" role="tab" data-cat="accessories">Accessories</button>
+      <button class="tab" role="tab" data-cat="it">IT Packages</button>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="search"><i class="ph ph-magnifying-glass"></i><label class="sr-only" for="q">Search products</label><input class="input" id="q" type="search" placeholder="Search products"></div>
+      <label class="sr-only" for="sort">Sort</label>
+      <select class="input" id="sort" style="width:auto">
+        <option value="featured">Featured</option>
+        <option value="low">Price: low to high</option>
+        <option value="high">Price: high to low</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="product-grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <i class="ph ph-magnifying-glass"></i>
+    <h3>No products match your search</h3>
+    <p>Try a different keyword or browse all categories.</p>
+    <button class="btn btn-ghost" id="reset">Clear filters</button>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+  let cat = CS.qs("cat") || "all";
+  const grid = document.getElementById("grid"), empty = document.getElementById("empty");
+  const q = document.getElementById("q"), sort = document.getElementById("sort");
+  function render() {
+    document.querySelectorAll("#tabs .tab").forEach(t => t.setAttribute("aria-selected", t.dataset.cat === cat));
+    const term = q.value.trim().toLowerCase();
+    let list = CS.products.filter(p => (cat === "all" || p.division === cat) &&
+      (!term || (p.name + p.tagline + p.summary + (p.tags || []).join(" ")).toLowerCase().includes(term)));
+    if (sort.value === "low") list = [...list].sort((a, b) => a.price - b.price);
+    if (sort.value === "high") list = [...list].sort((a, b) => b.price - a.price);
+    grid.innerHTML = list.map(CS.productCard).join("");
+    empty.hidden = list.length > 0;
+    CS.reveal(grid);
+  }
+  document.getElementById("tabs").addEventListener("click", e => {
+    const t = e.target.closest(".tab"); if (!t) return;
+    cat = t.dataset.cat; history.replaceState(null, "", cat === "all" ? "shop.html" : "shop.html?cat=" + cat); render();
+  });
+  q.addEventListener("input", render); sort.addEventListener("change", render);
+  document.getElementById("reset").addEventListener("click", () => { q.value = ""; cat = "all"; render(); });
+  render();
+</script>
+</body>
+</html>

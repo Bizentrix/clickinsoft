@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Checkout | Clickin Soft</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="cart">
+<div id="site-header"></div>
+<main class="wrap">
+  <section class="page-hero" style="padding-bottom:32px">
+    <div class="checkout-steps"><a href="cart.html">Cart</a><i class="ph ph-caret-right"></i><b>Details</b><i class="ph ph-caret-right"></i><span>Payment</span><i class="ph ph-caret-right"></i><span>Confirmation</span></div>
+    <h1 style="font-size:clamp(2rem,3.4vw,2.8rem)">Checkout</h1>
+  </section>
+  <div id="checkout-root"></div>
+</main>
+
+<!-- Demo payment gateway (sandbox simulation; a real integration opens the provider's hosted checkout) -->
+<div class="pg-overlay" id="pg" role="dialog" aria-modal="true" aria-labelledby="pg-title">
+  <div class="pg">
+    <aside class="pg-side">
+      <div class="merchant"><span class="brand-mark">C<span>/</span>S</span><div><strong>Clickin Soft Inc</strong><div class="small">Order <span id="pg-order"></span></div></div></div>
+      <span class="pg-test">TEST MODE</span>
+      <div><div class="small">Amount payable</div><div class="amt" id="pg-amt"></div></div>
+      <div class="pg-methods" role="tablist" id="pg-methods">
+        <button role="tab" data-pane="upi" aria-selected="true"><i class="ph ph-qr-code"></i>UPI</button>
+        <button role="tab" data-pane="card" aria-selected="false"><i class="ph ph-credit-card"></i>Cards</button>
+        <button role="tab" data-pane="nb" aria-selected="false"><i class="ph ph-bank"></i>Netbanking</button>
+        <button role="tab" data-pane="wallet" aria-selected="false"><i class="ph ph-wallet"></i>Wallets</button>
+      </div>
+      <div class="small" style="margin-top:auto;display:flex;gap:8px;align-items:center"><i class="ph-fill ph-lock-key"></i>Payment gateway sandbox. No real money moves.</div>
+    </aside>
+    <div class="pg-main">
+      <div class="pg-head"><h3 id="pg-title">Choose a payment method</h3><button class="icon-btn" id="pg-close" aria-label="Close payment window"><i class="ph ph-x"></i></button></div>
+
+      <div class="pg-pane active" data-pane="upi">
+        <div class="qr"><canvas id="qr" width="120" height="120" aria-label="Sandbox UPI QR code"></canvas>
+          <div><strong>Scan with any UPI app</strong><p class="muted" style="font-size:13.5px;margin-top:4px">Sandbox QR for demonstration. In production this comes from the gateway.</p></div></div>
+        <div class="upi-apps" id="upi-apps">
+          <button aria-pressed="true"><i class="ph ph-google-logo"></i>GPay</button>
+          <button aria-pressed="false"><i class="ph ph-device-mobile"></i>PhonePe</button>
+          <button aria-pressed="false"><i class="ph ph-currency-inr"></i>Paytm</button>
+          <button aria-pressed="false"><i class="ph ph-dots-three"></i>Other</button>
+        </div>
+        <div class="field"><label for="vpa">Or pay with UPI ID</label><input class="input" id="vpa" placeholder="yourname@okbank" data-validate="upi"><span class="help">Use success@upi in sandbox.</span><span class="err">Enter a valid UPI ID, for example name@bank.</span></div>
+      </div>
+
+      <div class="pg-pane" data-pane="card">
+        <div class="field"><label for="cnum">Card number</label><input class="input mono" id="cnum" inputmode="numeric" autocomplete="off" placeholder="4111 1111 1111 1111" maxlength="19"><span class="help">Sandbox test card: 4111 1111 1111 1111, any future expiry, any CVV.</span><span class="err">Enter a valid card number.</span></div>
+        <div class="form-grid">
+          <div class="field"><label for="cexp">Expiry (MM/YY)</label><input class="input mono" id="cexp" inputmode="numeric" autocomplete="off" placeholder="12/29" maxlength="5"><span class="err">Enter a valid future expiry.</span></div>
+          <div class="field"><label for="ccvv">CVV</label><input class="input mono" id="ccvv" inputmode="numeric" autocomplete="off" placeholder="123" maxlength="4" type="password"><span class="err">Enter the 3 or 4 digit CVV.</span></div>
+        </div>
+        <div class="field"><label for="cname">Name on card</label><input class="input" id="cname" autocomplete="off" placeholder="As printed on the card"><span class="err">Enter the cardholder name.</span></div>
+      </div>
+
+      <div class="pg-pane" data-pane="nb">
+        <div class="bank-grid" id="banks">
+          <button aria-pressed="true">SBI</button><button aria-pressed="false">HDFC Bank</button><button aria-pressed="false">ICICI Bank</button>
+          <button aria-pressed="false">Axis Bank</button><button aria-pressed="false">Kotak</button><button aria-pressed="false">Bank of Baroda</button>
+        </div>
+        <p class="muted" style="font-size:13.5px">You will be redirected to a sandbox bank page.</p>
+      </div>
+
+      <div class="pg-pane" data-pane="wallet">
+        <div class="bank-grid" id="wallets">
+          <button aria-pressed="true">Paytm Wallet</button><button aria-pressed="false">Amazon Pay</button><button aria-pressed="false">Mobikwik</button>
+        </div>
+      </div>
+
+      <div class="sim">
+        <strong style="font-size:13.5px">Sandbox: simulate the gateway response</strong>
+        <div class="sim-opts" id="sim">
+          <label><input type="radio" name="sim" value="Successful" checked>Success</label>
+          <label><input type="radio" name="sim" value="Failed">Failure</label>
+          <label><input type="radio" name="sim" value="Pending">Pending</label>
+        </div>
+        <button class="btn btn-primary btn-lg btn-block" id="pg-pay" style="margin-top:16px">Pay</button>
+      </div>
+
+      <div class="pg-processing" id="pg-proc" aria-live="assertive">
+        <div class="ring"></div>
+        <div><strong id="proc-title">Processing payment</strong><p class="muted" id="proc-sub" style="margin-top:6px">Waiting for confirmation from the bank. Please do not close this window.</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/checkout.js"></script>
+</body>
+</html>

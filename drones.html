@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Commercial Drones | Clickin Soft</title>
+  <meta name="description" content="Agricultural spray, survey, inspection and cargo drones designed and built by Clickin Soft in Hyderabad.">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="drones">
+<div id="site-header"></div>
+<main>
+  <section class="page-hero">
+    <div class="wrap page-hero-split">
+      <div class="hero-in">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Drones</span></nav>
+        <h1>Commercial drones that pay for themselves.</h1>
+        <p class="lead">Spray, survey, inspect and deliver with drones designed in Hyderabad and supported by field engineers across South India.</p>
+        <div class="hero-ctas" style="margin-top:28px">
+          <a class="btn btn-primary btn-lg" href="#lineup">See the lineup</a>
+          <a class="btn btn-ghost btn-lg" href="contact.html?interest=Drone%20demo">Request a drone demo</a>
+        </div>
+      </div>
+      <div data-img="divDrone" data-alt="Agricultural drone over a green field" data-fallback="Drones"></div>
+    </div>
+  </section>
+
+  <section class="section" id="lineup">
+    <div class="wrap">
+      <h2 class="reveal">The 2027 lineup</h2>
+      <p class="lead reveal" style="margin-top:12px">Reserve any model online with a refundable booking amount. Delivery and training are scheduled after reservation.</p>
+      <div class="product-grid" id="grid" style="margin-top:36px"></div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--surface-2);border-block:1px solid var(--line)">
+    <div class="wrap split">
+      <div>
+        <h2 class="reveal">Everything after the sale, included.</h2>
+        <ul class="feature-list">
+          <li class="reveal"><span class="ico"><i class="ph ph-certificate"></i></span><div><h4>DGCA paperwork handled</h4><p>UIN registration, Digital Sky setup and type certificate documentation with every drone.</p></div></li>
+          <li class="reveal" style="--i:1"><span class="ico"><i class="ph ph-student"></i></span><div><h4>Remote pilot training</h4><p>Training for your operators through our partner RPTO, with on-field practice sessions.</p></div></li>
+          <li class="reveal" style="--i:2"><span class="ico"><i class="ph ph-map-trifold"></i></span><div><h4>Clickin FlightDesk</h4><p>Plan missions, log flights and export maps or spray reports from one app.</p></div></li>
+          <li class="reveal" style="--i:3"><span class="ico"><i class="ph ph-toolbox"></i></span><div><h4>48-hour service promise</h4><p>Spare parts stocked in Hyderabad, Vijayawada and Bengaluru.</p></div></li>
+        </ul>
+      </div>
+      <div data-img="survey" data-alt="Drone surveying a landscape" data-fallback="Survey"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <span class="eyebrow">Drone as a service</span>
+      <h2 class="reveal" style="margin-top:12px;max-width:22ch">Not ready to buy? Hire our pilots by the acre or by the site.</h2>
+      <div class="steps">
+        <div class="step reveal"><h4>Share the job</h4><p>Tell us the crop, site or asset and the area you need covered.</p></div>
+        <div class="step reveal" style="--i:1"><h4>Get a fixed quote</h4><p>Per-acre or per-site pricing within one working day.</p></div>
+        <div class="step reveal" style="--i:2"><h4>We fly it</h4><p>Certified pilots and our own drones arrive on the scheduled date.</p></div>
+        <div class="step reveal" style="--i:3"><h4>Receive the data</h4><p>Spray logs, orthomaps or inspection reports in FlightDesk.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="reveal">Common questions</h2>
+      <div class="faq">
+        <details><summary>Do I need a licence to operate these drones?<i class="ph ph-plus"></i></summary><p>Medium and small category commercial drones need a Remote Pilot Certificate. We arrange the training through our partner RPTO and help you register each drone on Digital Sky.</p></details>
+        <details><summary>Is the booking amount refundable?<i class="ph ph-plus"></i></summary><p>Yes. The booking amount is fully refundable until the drone is dispatched. See the refund and cancellation policy for details.</p></details>
+        <details><summary>Are agricultural drone subsidies available?<i class="ph ph-plus"></i></summary><p>Farmer producer organisations and custom hiring centres may be eligible for central and state subsidies. Our team can share the documents you need for the application.</p></details>
+        <details><summary>What is the delivery timeline?<i class="ph ph-plus"></i></summary><p>Typical delivery is four to six weeks from reservation, including acceptance testing and operator training.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <div><h2>Watch it work on your own field.</h2><p>Our team brings a demo drone to your farm or site anywhere in Telangana and Andhra Pradesh.</p></div>
+        <div class="actions"><a class="btn btn-dark btn-lg" href="contact.html?interest=Drone%20demo">Request a drone demo</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+  document.getElementById("grid").innerHTML = CS.products.filter(p => p.division === "drones").map(CS.productCard).join("");
+  CS.reveal();
+</script>
+</body>
+</html>

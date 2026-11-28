@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Panel | Clickin Soft</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<div id="app"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  const app = document.getElementById("app");
+  const fmtD = (d) => new Date(d).toLocaleString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const day = (n) => new Date(Date.now() - n * 864e5 - Math.random() * 6e7).toISOString();
+
+  // Sample records so the demo panel is never empty; real demo orders/enquiries from this browser are listed first.
+  const SAMPLE_ORDERS = [
+    ["Sravani Goud", "Volt City", 2999, "Successful", "UPI", 0], ["Harsha Vardhan", "Krishi AG-16", 25000, "Successful", "Netbanking", 1],
+    ["Lakshmi Prasanna", "Volt Pro", 119999, "Successful", "Card ending 4242", 1], ["Arjun Rao", "Cloud Readiness Assessment", 14999, "Failed", "Card ending 1881", 2],
+    ["Pavan Kalyan Reddy", "Volt Cargo", 2999, "Pending", "UPI", 2], ["Fatima Begum", "Volt ISI Helmet", 5598, "Successful", "Wallet", 3],
+    ["Venkatesh Iyer", "Survey SV-4", 15000, "Successful", "Netbanking", 4], ["Nikhil Varma", "Volt Lite", 1999, "Refunded", "UPI", 5],
+    ["Swathi Naidu", "Website & SEO Audit", 4999, "Successful", "UPI", 6], ["Rahul Chowdary", "Inspect IX-2", 15000, "Successful", "Card ending 0005", 8],
+  ].map(([n, item, amt, st, m, d], i) => ({ id: "CS-S" + (1040 + i), sample: true, date: day(d), customer: { name: n, email: n.split(" ")[0].toLowerCase() + "@example.com", phone: "98" + String(48120000 + i * 7919).slice(0, 8) },
+      items: [{ name: item, qty: 1, unit: amt }], totals: { total: amt }, status: st, method: m, paymentId: st === "Failed" ? null : "pay_demo" + (8800 + i), gatewayOrder: "order_demo" + (5500 + i) }));
+  const SAMPLE_ENQ = [
+    ["Godavari AgriTech", "Ravi Teja", "Drone demo", "Need a spray demo on 20 acres of paddy near Rajahmundry.", "New", 0],
+    ["Banjara Logistics", "Ananya Reddy", "Scooter fleet", "Looking for 40 cargo scooters with battery swapping in Q1.", "Contacted", 1],
+    ["", "Kiran Kumar", "Test ride", "Can I get a doorstep test ride of Volt Pro in Miyapur?", "New", 1],
+    ["Kakatiya Infra", "Mohammed Irfan", "IT services", "Want a quote for a site progress dashboard integrated with drone surveys.", "Contacted", 3],
+    ["", "Divya Sree", "Dealership", "Interested in a Volt dealership in Warangal.", "Closed", 6],
+  ].map(([co, n, t, msg, st, d], i) => ({ id: "ENQ-S" + (300 + i), sample: true, date: day(d), company: co, name: n, email: n.split(" ")[0].toLowerCase() + "@example.com", phone: "97" + String(30440000 + i * 3571).slice(0, 8), interest: t, message: msg, status: st, notes: "" }));
+
+  const orders = () => [...CS.store.get("cs_orders", []), ...SAMPLE_ORDERS];
+  const enquiries = () => [...CS.store.get("cs_enquiries", []), ...(CS.store.get("cs_enq_sample", null) || SAMPLE_ENQ)];
+  let view = "dashboard";
+
+  function csv(rows, name) {
+    const text = rows.map((r) => r.map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/csv" }));
+    a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  function login() {
+    app.innerHTML = `<div class="login"><form class="panel" id="lf">
+      <a class="brand" href="index.html" style="margin-bottom:24px"><span class="brand-mark">C<span>/</span>S</span>Clickin Soft Admin</a>
+      <h3 style="margin-bottom:6px">Sign in</h3><p class="muted" style="font-size:14px;margin-bottom:20px">Demo panel. Any email works, no password is checked.</p>
+      <div class="field"><label for="le">Email</label><input class="input" id="le" type="email" value="admin@clickinsoft.example"></div>
+      <div class="field" style="margin-top:14px"><label for="lp">Password</label><input class="input" id="lp" type="password" placeholder="Not required for the demo"></div>
+      <button class="btn btn-primary btn-lg btn-block" style="margin-top:22px">Sign in to demo</button>
+      <a class="link-arrow" href="index.html" style="margin-top:16px;font-size:14px"><i class="ph ph-arrow-left"></i>Back to website</a>
+    </form></div>`;
+    document.getElementById("lf").addEventListener("submit", (e) => { e.preventDefault(); sessionStorage.setItem("cs_admin", "1"); shell(); });
+  }
+
+  function shell() {
+    const NAV = [["dashboard", "ph-squares-four", "Dashboard"], ["payments", "ph-credit-card", "Payments"], ["enquiries", "ph-tray", "Enquiries"], ["content", "ph-article", "Content"]];
+    app.innerHTML = `<div class="admin-shell">
+      <aside class="admin-side" role="tablist">
+        <div class="brand"><span class="brand-mark">C<span>/</span>S</span>Admin</div>
+        ${NAV.map(([k, i, l]) => `<button role="tab" data-v="${k}" aria-selected="${k === view}"><i class="ph ${i}"></i>${l}</button>`).join("")}
+        <button data-v="site"><i class="ph ph-arrow-square-out"></i>View website</button>
+        <button data-v="logout"><i class="ph ph-sign-out"></i>Sign out</button>
+        <div class="foot">Demo admin panel. Data is stored in this browser only.</div>
+      </aside>
+      <main class="admin-main" id="main"></main></div>`;
+    app.querySelector(".admin-side").addEventListener("click", (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      if (b.dataset.v === "site") return (location.href = "index.html");
+      if (b.dataset.v === "logout") { sessionStorage.removeItem("cs_admin"); return login(); }
+      view = b.dataset.v; app.querySelectorAll(".admin-side button[role=tab]").forEach((x) => x.setAttribute("aria-selected", x === b)); render();
+    });
+    render();
+  }
+
+  function render() { ({ dashboard, payments, enquiriesView, content })[view === "enquiries" ? "enquiriesView" : view](); }
+  const top = (title, sub, actions = "") => `<div class="admin-top"><div><h1 style="font-size:1.8rem">${title}</h1><p class="muted" style="font-size:14px;margin-top:4px">${sub}</p></div><div style="display:flex;gap:8px">${actions}</div></div>`;
+
+  function dashboard() {
+    const o = orders(), e = enquiries();
+    const ok = o.filter((x) => x.status === "Successful");
+    const total = ok.reduce((a, x) => a + x.totals.total, 0);
+    const days = [...Array(7)].map((_, i) => { const d = new Date(Date.now() - (6 - i) * 864e5); return { label: d.toLocaleDateString("en-IN", { weekday: "short" }), key: d.toDateString(), v: 0 }; });
+    ok.forEach((x) => { const d = days.find((y) => y.key === new Date(x.date).toDateString()); if (d) d.v += x.totals.total; });
+    const max = Math.max(...days.map((d) => d.v), 1);
+    document.getElementById("main").innerHTML = top("Dashboard", "Overview of payments and enquiries") + `
+      <div class="kpis">
+        <div class="kpi"><span>Collected (successful)</span><strong>${CS.inr(total)}</strong></div>
+        <div class="kpi"><span>Successful payments</span><strong>${ok.length}</strong></div>
+        <div class="kpi"><span>Failed / pending</span><strong>${o.filter((x) => x.status === "Failed").length} / ${o.filter((x) => x.status === "Pending").length}</strong></div>
+        <div class="kpi"><span>New enquiries</span><strong>${e.filter((x) => x.status === "New").length}</strong></div>
+      </div>
+      <div class="admin-grid">
+        <div class="panel"><h3 style="font-size:1rem">Collections, last 7 days</h3><div class="bars" style="margin-bottom:24px">${days.map((d) => `<div style="height:${Math.max(3, (d.v / max) * 100)}%" title="${CS.inr(d.v)}"><span>${d.label}</span></div>`).join("")}</div></div>
+        <div class="panel"><h3 style="font-size:1rem">Recent enquiries</h3>${e.slice(0, 5).map((x) => `<div style="display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px"><div><strong>${CS.esc(x.name)}</strong><div class="muted" style="font-size:13px">${CS.esc(x.interest)}</div></div><span class="badge ${x.status}">${x.status}</span></div>`).join("")}</div>
+      </div>
+      <h3 style="font-size:1rem;margin:28px 0 12px">Recent payments</h3>${orderTable(o.slice(0, 6))}`;
+  }
+
+  function orderTable(list) {
+    if (!list.length) return `<div class="empty"><i class="ph ph-receipt"></i><h3>No transactions match</h3><p>Adjust the filters or place a demo order on the website.</p></div>`;
+    return `<div class="table-wrap"><table><thead><tr><th>Order</th><th>Date</th><th>Customer</th><th>Items</th><th>Amount</th><th>Method</th><th>Status</th><th>Gateway ref</th></tr></thead><tbody>
+      ${list.map((x) => `<tr><td class="num">${x.id}${x.sample ? "" : ' <span class="chip chip-accent" style="height:20px">live demo</span>'}</td><td>${fmtD(x.date)}</td><td>${CS.esc(x.customer.name)}<div class="muted" style="font-size:12.5px">${CS.esc(x.customer.email)}</div></td>
+        <td>${x.items.map((i) => CS.esc(i.name) + (i.qty > 1 ? " x" + i.qty : "")).join(", ")}</td><td class="num">${CS.inr(x.totals.total)}</td><td>${CS.esc(x.method || "-")}</td><td><span class="badge ${x.status}">${x.status}</span></td><td class="num">${x.paymentId || x.gatewayOrder}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+
+  const pf = { status: "", q: "", from: "", to: "" };
+  function payments() {
+    const list = orders().filter((x) => (!pf.status || x.status === pf.status) && (!pf.q || (x.customer.name + x.customer.email + x.id).toLowerCase().includes(pf.q.toLowerCase())) &&
+      (!pf.from || new Date(x.date) >= new Date(pf.from)) && (!pf.to || new Date(x.date) <= new Date(pf.to + "T23:59:59")));
+    document.getElementById("main").innerHTML = top("Payments & transactions", "Every payment attempt with its gateway status", `<button class="btn btn-ghost btn-sm" id="exp"><i class="ph ph-download-simple"></i>Export CSV</button>`) + `
+      <div class="filters">
+        <input class="input" id="fq" placeholder="Search customer or order" value="${CS.esc(pf.q)}">
+        <select class="input" id="fs"><option value="">All statuses</option>${["Successful", "Failed", "Pending", "Refunded"].map((s) => `<option ${pf.status === s ? "selected" : ""}>${s}</option>`).join("")}</select>
+        <label class="muted" style="font-size:13px">From <input class="input" type="date" id="ff" value="${pf.from}"></label>
+        <label class="muted" style="font-size:13px">To <input class="input" type="date" id="ft" value="${pf.to}"></label>
+      </div>${orderTable(list)}`;
+    const bind = (id, k, ev = "change") => document.getElementById(id).addEventListener(ev, (e) => { pf[k] = e.target.value; payments(); if (id === "fq") { const el = document.getElementById("fq"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); } });
+    bind("fq", "q", "input"); bind("fs", "status"); bind("ff", "from"); bind("ft", "to");
+    document.getElementById("exp").addEventListener("click", () => csv([["Order", "Date", "Customer", "Email", "Amount", "Method", "Status", "Gateway ref"], ...list.map((x) => [x.id, x.date, x.customer.name, x.customer.email, x.totals.total, x.method, x.status, x.paymentId || x.gatewayOrder])], "transactions.csv"));
+  }
+
+  function saveEnq(item) {
+    if (item.sample) { const s = (CS.store.get("cs_enq_sample", null) || SAMPLE_ENQ).map((x) => (x.id === item.id ? item : x)); CS.store.set("cs_enq_sample", s); }
+    else CS.store.set("cs_enquiries", CS.store.get("cs_enquiries", []).map((x) => (x.id === item.id ? item : x)));
+  }
+  const ef = { status: "", q: "" };
+  function enquiriesView() {
+    const list = enquiries().filter((x) => (!ef.status || x.status === ef.status) && (!ef.q || (x.name + x.email + x.company + x.message).toLowerCase().includes(ef.q.toLowerCase())));
+    document.getElementById("main").innerHTML = top("Enquiries inbox", "All website enquiries in one place", `<button class="btn btn-ghost btn-sm" id="exp"><i class="ph ph-download-simple"></i>Export CSV</button>`) + `
+      <div class="filters"><input class="input" id="eq" placeholder="Search enquiries" value="${CS.esc(ef.q)}">
+        <select class="input" id="es"><option value="">All statuses</option>${["New", "Contacted", "Closed"].map((s) => `<option ${ef.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+      ${list.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Name</th><th>Topic</th><th>Message</th><th>Status</th><th>Notes</th></tr></thead><tbody>
+        ${list.map((x) => `<tr><td>${fmtD(x.date)}</td><td><strong>${CS.esc(x.name)}</strong><div class="muted" style="font-size:12.5px">${CS.esc(x.company || x.email)}</div></td><td>${CS.esc(x.interest)}</td>
+          <td style="white-space:normal;min-width:260px">${CS.esc(x.message)}</td>
+          <td><select class="input" data-st="${x.id}" style="height:34px;min-width:120px">${["New", "Contacted", "Closed"].map((s) => `<option ${x.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></td>
+          <td><input class="input" data-nt="${x.id}" value="${CS.esc(x.notes)}" placeholder="Add note" style="height:34px;min-width:160px"></td></tr>`).join("")}
+      </tbody></table></div>` : `<div class="empty"><i class="ph ph-tray"></i><h3>No enquiries match</h3><p>Submit the contact form on the website to see it here.</p></div>`}`;
+    document.getElementById("eq").addEventListener("input", (e) => { ef.q = e.target.value; enquiriesView(); const el = document.getElementById("eq"); el.focus(); el.setSelectionRange(el.value.length, el.value.length); });
+    document.getElementById("es").addEventListener("change", (e) => { ef.status = e.target.value; enquiriesView(); });
+    document.querySelectorAll("[data-st]").forEach((s) => s.addEventListener("change", () => { const it = enquiries().find((x) => x.id === s.dataset.st); it.status = s.value; saveEnq(it); CS.toast("Status updated"); }));
+    document.querySelectorAll("[data-nt]").forEach((s) => s.addEventListener("change", () => { const it = enquiries().find((x) => x.id === s.dataset.nt); it.notes = s.value; saveEnq(it); CS.toast("Note saved"); }));
+    document.getElementById("exp").addEventListener("click", () => csv([["ID", "Date", "Name", "Email", "Phone", "Company", "Topic", "Message", "Status", "Notes"], ...list.map((x) => [x.id, x.date, x.name, x.email, x.phone, x.company, x.interest, x.message, x.status, x.notes])], "enquiries.csv"));
+  }
+
+  function content() {
+    const pages = [["Home", "index.html"], ["IT Services", "it-services.html"], ["Drones", "drones.html"], ["E-Mobility", "e-mobility.html"], ["Shop", "shop.html"], ["About", "about.html"], ["Contact", "contact.html"], ["Privacy policy", "privacy.html"], ["Terms of use", "terms.html"], ["Refund & cancellation", "refund-policy.html"], ["Shipping & delivery", "shipping-policy.html"]];
+    document.getElementById("main").innerHTML = top("Content & SEO", "Pages, products and SEO fields managed from the backend in the full build") + `
+      <div class="notice" style="margin-bottom:16px"><i class="ph ph-info"></i><span>Preview only. In the delivered system each page's text, banners, listings and SEO title/description are editable here without code changes.</span></div>
+      <div class="table-wrap"><table><thead><tr><th>Page</th><th>URL</th><th>Status</th><th>SEO title</th><th></th></tr></thead><tbody>
+      ${pages.map(([n, u]) => `<tr><td><strong>${n}</strong></td><td class="num">/${u}</td><td><span class="badge Successful">Published</span></td><td class="muted">${n} | Clickin Soft</td><td><a class="link-arrow" href="${u}" target="_blank">Open <i class="ph ph-arrow-up-right"></i></a></td></tr>`).join("")}
+      </tbody></table></div>
+      <h3 style="font-size:1rem;margin:28px 0 12px">Products (${CS.products.length})</h3>
+      <div class="table-wrap"><table><thead><tr><th>Product</th><th>Division</th><th>Price</th><th>Booking</th></tr></thead><tbody>
+      ${CS.products.map((p) => `<tr><td><strong>${CS.esc(p.name)}</strong></td><td>${CS_DIVISIONS[p.division].label}</td><td class="num">${CS.inr(p.price)}</td><td class="num">${p.booking ? CS.inr(p.booking) : "-"}</td></tr>`).join("")}
+      </tbody></table></div>`;
+  }
+
+  sessionStorage.getItem("cs_admin") ? shell() : login();
+})();
+</script>
+</body>
+</html>

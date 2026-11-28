@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Payment status | Clickin Soft</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="cart">
+<div id="site-header"></div>
+<main class="wrap"><div class="status-card" id="root"></div></main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  const root = document.getElementById("root");
+  const all = CS.store.get("cs_orders", []);
+  const o = all.find(x => x.id === CS.qs("order"));
+  if (!o) {
+    root.innerHTML = `<div class="status-icon pending"><i class="ph ph-question"></i></div><h1 style="font-size:2rem">Order not found</h1><p class="lead" style="margin:12px auto 28px">We could not find this order on this device.</p><a class="btn btn-primary" href="shop.html">Back to shop</a>`;
+    return;
+  }
+  const VIEW = {
+    Successful: { cls: "ok", icon: "ph-check", title: "Payment successful", text: `Thank you, ${CS.esc(o.customer.name.split(" ")[0])}. A confirmation has been sent to ${CS.esc(o.customer.email)}.` },
+    Failed: { cls: "fail", icon: "ph-x", title: "Payment failed", text: "Your payment could not be completed and no money was deducted. If an amount was debited, it will be auto-reversed within 5 to 7 working days." },
+    Pending: { cls: "pending", icon: "ph-hourglass-medium", title: "Payment pending", text: "We are waiting for confirmation from your bank. This usually takes a few minutes. You will receive an email once it is confirmed." },
+  }[o.status] || {};
+  const fmt = d => new Date(d).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+  root.innerHTML = `
+    <div class="status-icon ${VIEW.cls}"><i class="ph ${VIEW.icon}"></i></div>
+    <h1 style="font-size:clamp(2rem,3.4vw,2.6rem)">${VIEW.title}</h1>
+    <p class="lead" style="margin:14px auto 28px">${VIEW.text}</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+      ${o.status === "Failed" ? `<a class="btn btn-primary btn-lg" href="checkout.html?retry=${o.id}">Retry payment</a><a class="btn btn-ghost btn-lg" href="contact.html">Contact support</a>` : ""}
+      ${o.status === "Pending" ? `<button class="btn btn-primary btn-lg" id="check">Check status</button><a class="btn btn-ghost btn-lg" href="index.html">Back to home</a>` : ""}
+      ${o.status === "Successful" ? `<button class="btn btn-ghost btn-lg" onclick="window.print()"><i class="ph ph-printer"></i>Print receipt</button><a class="btn btn-primary btn-lg" href="shop.html">Continue shopping</a>` : ""}
+    </div>
+    <div class="panel receipt">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap"><h3 style="margin:0">Order ${o.id}</h3><span class="badge ${o.status}">${o.status}</span></div>
+      <dl>
+        <div><dt>Amount</dt><dd>${CS.inr(o.totals.total)}</dd></div>
+        <div><dt>Date</dt><dd>${fmt(o.updated || o.date)}</dd></div>
+        <div><dt>Payment method</dt><dd>${CS.esc(o.method || "-")}</dd></div>
+        <div><dt>Gateway reference</dt><dd class="mono" style="font-size:13.5px">${o.paymentId || o.gatewayOrder}</dd></div>
+        ${o.failureReason && o.status === "Failed" ? `<div style="grid-column:1/-1"><dt>Reason</dt><dd>${CS.esc(o.failureReason)}</dd></div>` : ""}
+      </dl>
+      <div style="border-top:1px solid var(--line);margin-top:22px;padding-top:12px">
+        ${o.items.map(i => `<div class="sum-row"><span>${CS.esc(i.name)} x ${i.qty}${i.mode === "booking" ? " (reservation)" : ""}</span><span>${CS.inr(i.unit * i.qty)}</span></div>`).join("")}
+        <div class="sum-row"><span>Includes GST (18%)</span><span>${CS.inr(o.totals.gst)}</span></div>
+        <div class="sum-row total"><span>Total</span><span>${CS.inr(o.totals.total)}</span></div>
+      </div>
+      <p class="muted" style="font-size:12.5px;margin-top:16px">Sandbox transaction for demonstration. No money was charged.</p>
+    </div>`;
+  const chk = document.getElementById("check");
+  if (chk) chk.addEventListener("click", () => {
+    chk.disabled = true; chk.textContent = "Checking with gateway...";
+    setTimeout(() => {
+      o.status = "Successful"; o.updated = new Date().toISOString();
+      CS.store.set("cs_orders", all.map(x => x.id === o.id ? o : x));
+      location.reload();
+    }, 1600);
+  });
+})();
+</script>
+</body>
+</html>

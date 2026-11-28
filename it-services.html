@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT Services | Software, Cloud & Data | Clickin Soft</title>
+  <meta name="description" content="Custom software development, cloud migration, data engineering and managed IT support from Clickin Soft, Hyderabad.">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="it">
+<div id="site-header"></div>
+<main>
+  <section class="page-hero">
+    <div class="wrap page-hero-split">
+      <div class="hero-in">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>IT Services</span></nav>
+        <h1>Software your business can run on.</h1>
+        <p class="lead">Custom applications, cloud and data engineering, delivered by a Hyderabad team that has shipped for fifteen years.</p>
+        <div class="hero-ctas" style="margin-top:28px">
+          <a class="btn btn-primary btn-lg" href="#packages">Fixed-price packages</a>
+          <a class="btn btn-ghost btn-lg" href="contact.html?interest=IT%20services">Contact sales</a>
+        </div>
+      </div>
+      <div data-img="team" data-alt="Software development office" data-fallback="IT Services"></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="reveal">What we do</h2>
+      <div class="svc-grid">
+        <div class="svc wide feature reveal"><i class="ph ph-code"></i><h3>Custom software development</h3><p>Web platforms, mobile apps and internal tools, built to your process instead of around it.</p>
+          <ul><li>Customer and dealer portals</li><li>Workflow and approval systems</li><li>Android and iOS apps</li></ul></div>
+        <div class="svc wide reveal" style="--i:1"><i class="ph ph-cloud"></i><h3>Cloud &amp; DevOps</h3><p>Migration, cost optimisation and CI/CD pipelines on AWS and Azure.</p>
+          <ul><li>Lift-and-shift and re-platforming</li><li>Infrastructure as code</li><li>24x7 monitoring</li></ul></div>
+        <div class="svc reveal"><i class="ph ph-chart-line-up"></i><h3>Data &amp; analytics</h3><p>Warehouses, dashboards and reporting your teams actually open.</p></div>
+        <div class="svc reveal" style="--i:1"><i class="ph ph-shield-check"></i><h3>Security &amp; compliance</h3><p>VAPT, hardening and DPDP Act readiness reviews.</p></div>
+        <div class="svc reveal" style="--i:2"><i class="ph ph-headset"></i><h3>Managed support</h3><p>Application support and maintenance with agreed response times.</p></div>
+        <div class="svc reveal"><i class="ph ph-globe"></i><h3>Websites &amp; e-commerce</h3><p>Fast, search-friendly business websites with payments built in.</p></div>
+        <div class="svc reveal" style="--i:1"><i class="ph ph-robot"></i><h3>AI &amp; automation</h3><p>Document processing, chat assistants and workflow automation.</p></div>
+        <div class="svc reveal" style="--i:2"><i class="ph ph-broadcast"></i><h3>IoT &amp; telematics</h3><p>The platform behind our own drones and scooters, available for your devices.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--surface-2);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <span class="eyebrow">How we work</span>
+      <h2 class="reveal" style="margin-top:12px">Clear scope, weekly demos, no surprises</h2>
+      <div class="steps">
+        <div class="step reveal"><h4>Discover</h4><p>Workshops to agree goals, users and a fixed scope.</p></div>
+        <div class="step reveal" style="--i:1"><h4>Design</h4><p>Clickable prototypes reviewed with your team before code.</p></div>
+        <div class="step reveal" style="--i:2"><h4>Build</h4><p>Two-week sprints with a working demo at the end of each.</p></div>
+        <div class="step reveal" style="--i:3"><h4>Run</h4><p>Go-live support, monitoring and a maintenance plan.</p></div>
+      </div>
+      <div class="chips reveal">
+        <span class="chip">React</span><span class="chip">Next.js</span><span class="chip">Node.js</span><span class="chip">Python</span><span class="chip">Java Spring</span><span class="chip">.NET</span><span class="chip">Flutter</span><span class="chip">PostgreSQL</span><span class="chip">AWS</span><span class="chip">Azure</span><span class="chip">Kubernetes</span><span class="chip">Power BI</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="packages">
+    <div class="wrap">
+      <h2 class="reveal">Fixed-price packages</h2>
+      <p class="lead reveal" style="margin-top:12px">Start small with a defined engagement. Pay online and our team schedules a kickoff within two working days.</p>
+      <div class="product-grid" id="grid" style="margin-top:36px"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <div><h2>Have a project in mind?</h2><p>Share a short brief and get a scoped estimate within three working days.</p></div>
+        <div class="actions"><a class="btn btn-dark btn-lg" href="contact.html?interest=IT%20services">Contact sales</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+  document.getElementById("grid").innerHTML = CS.products.filter(p => p.division === "it").map(CS.productCard).join("");
+  CS.reveal();
+</script>
+</body>
+</html>

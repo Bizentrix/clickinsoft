@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your cart | Clickin Soft</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="cart">
+<div id="site-header"></div>
+<main class="wrap">
+  <section class="page-hero" style="padding-bottom:32px">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Cart</span></nav>
+    <h1 style="font-size:clamp(2rem,3.4vw,2.8rem)">Your cart</h1>
+  </section>
+  <div id="cart-root"></div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  const root = document.getElementById("cart-root");
+  const COUPONS = { WELCOME5: 5, DEMO10: 10 };
+  let pct = CS.store.get("cs_coupon_pct", 0), code = CS.store.get("cs_coupon", "");
+
+  function render() {
+    const items = CS.cart.items();
+    if (!items.length) {
+      root.innerHTML = `<div class="empty" style="margin-bottom:96px"><i class="ph ph-shopping-bag"></i><h3>Your cart is empty</h3><p>Browse drones, scooters and IT packages to get started.</p><a class="btn btn-primary" href="shop.html">Go to shop</a></div>`;
+      return;
+    }
+    const t = CS.cart.totals(pct);
+    root.innerHTML = `<div class="cart-layout">
+      <div class="panel" style="padding:24px">${items.map(i => {
+        const p = CS.find(i.id), k = CS.cart.key(i), unit = CS.cart.unit(i);
+        return `<div class="cart-item">
+          <a href="product.html?id=${p.id}">${CS.media(p.img, p.name, "", "")}</a>
+          <div><h4><a href="product.html?id=${p.id}">${CS.esc(p.name)}</a></h4>
+            <div class="meta">${i.mode === "booking" ? "Reservation (refundable booking amount)" : CS.esc(p.tagline)}${i.color ? " | " + CS.esc(i.color) : ""}</div>
+            <div class="row">
+              <div class="qty"><button data-k="${k}" data-d="-1" aria-label="Decrease">&minus;</button><input value="${i.qty}" readonly aria-label="Quantity"><button data-k="${k}" data-d="1" aria-label="Increase">+</button></div>
+              <button class="remove" data-rm="${k}"><i class="ph ph-trash"></i>Remove</button>
+            </div></div>
+          <div class="price" style="text-align:right">${CS.inr(unit * i.qty)}${i.qty > 1 ? `<div class="price-note">${CS.inr(unit)} each</div>` : ""}</div>
+        </div>`; }).join("")}
+      </div>
+      <aside class="panel summary">
+        <h3>Order summary</h3>
+        <div class="sum-row"><span>Subtotal</span><span>${CS.inr(t.sub)}</span></div>
+        ${t.discount ? `<div class="sum-row" style="color:var(--success)"><span>Coupon ${CS.esc(code)} (${pct}%)</span><span>&minus;${CS.inr(t.discount)}</span></div>` : ""}
+        <div class="sum-row"><span>Delivery</span><span>Free</span></div>
+        <div class="sum-row"><span>Includes GST (18%)</span><span>${CS.inr(t.gst)}</span></div>
+        <div class="sum-row total"><span>Total</span><span>${CS.inr(t.total)}</span></div>
+        <form class="coupon" id="coupon" novalidate>
+          <label class="sr-only" for="cc">Coupon code</label>
+          <input class="input" id="cc" placeholder="Coupon code" value="${CS.esc(code)}">
+          <button class="btn btn-ghost btn-sm" style="height:42px">Apply</button>
+        </form>
+        <p class="muted" style="font-size:12.5px">Try DEMO10 for 10% off.</p>
+        <a class="btn btn-primary btn-lg btn-block" href="checkout.html" style="margin-top:18px">Proceed to checkout</a>
+        <div class="secure-note"><i class="ph-fill ph-lock-key"></i>Card and bank details are entered on the payment gateway's secure page.</div>
+      </aside></div>`;
+  }
+  root.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.d) { const it = CS.cart.items().find(i => CS.cart.key(i) === b.dataset.k); CS.cart.setQty(b.dataset.k, it.qty + +b.dataset.d); render(); }
+    if (b.dataset.rm) { CS.cart.remove(b.dataset.rm); render(); }
+  });
+  root.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const v = document.getElementById("cc").value.trim().toUpperCase();
+    if (!v) { pct = 0; code = ""; }
+    else if (COUPONS[v]) { pct = COUPONS[v]; code = v; CS.toast(`Coupon ${v} applied`); }
+    else { CS.toast("That coupon code is not valid."); return; }
+    CS.store.set("cs_coupon_pct", pct); CS.store.set("cs_coupon", code); render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

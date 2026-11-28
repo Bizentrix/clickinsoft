@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Product | Clickin Soft</title>
+  <meta name="description" content="Product details, specifications and online reservation.">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="shop">
+<div id="site-header"></div>
+<main class="wrap" id="pd-root"></main>
+<section class="section" style="padding-top:0" id="related-wrap" hidden>
+  <div class="wrap"><h2>You may also like</h2><div class="product-grid" id="related" style="margin-top:28px"></div></div>
+</section>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+(function () {
+  const root = document.getElementById("pd-root");
+  const p = CS.find(CS.qs("id"));
+  if (!p) {
+    root.innerHTML = `<div class="empty" style="margin:64px 0 96px"><i class="ph ph-package"></i><h3>Product not found</h3><p>The product may have been renamed or removed.</p><a class="btn btn-primary" href="shop.html">Back to shop</a></div>`;
+    return;
+  }
+  const div = CS_DIVISIONS[p.division];
+  document.title = `${p.name} ${p.tagline} | Clickin Soft`;
+  const gallery = [p.img, ...(p.gallery || [])].slice(0, 4);
+  const state = { mode: p.booking ? "booking" : "full", color: (p.colors || [])[0] || "", qty: 1, img: 0 };
+  const isVehicle = !!p.booking;
+  const isService = p.division === "it";
+
+  root.innerHTML = `
+    <nav class="crumbs" aria-label="Breadcrumb" style="padding-top:28px"><a href="index.html">Home</a><span>/</span><a href="${div.href}">${div.label}</a><span>/</span><span>${CS.esc(p.name)}</span></nav>
+    <div class="pd">
+      <div>
+        <div id="main-img">${CS.media(gallery[0], p.name, "gallery-main", p.name)}</div>
+        ${gallery.length > 1 ? `<div class="thumbs">${gallery.map((g, i) => `<button aria-label="Image ${i + 1}" aria-pressed="${i === 0}" data-i="${i}">${CS.media(g, "", "", "")}</button>`).join("")}</div>` : ""}
+        <h2 style="margin-top:56px;font-size:1.6rem">Specifications</h2>
+        <div class="spec-groups">${Object.entries(p.specs || {}).map(([k, v]) => `<div class="spec"><span>${CS.esc(k)}</span><strong>${CS.esc(v)}</strong></div>`).join("")}</div>
+        <p class="muted" style="font-size:13px;margin-top:16px">Specifications are indicative and shown for demonstration.</p>
+      </div>
+      <div class="pd-info">
+        <div class="chip chip-accent">${CS.esc(div.label)}</div>
+        <h1>${CS.esc(p.name)}</h1>
+        <p class="lead" style="font-size:1.05rem">${CS.esc(p.summary)}</p>
+        <div class="hl">${(p.highlights || []).map(([a, b]) => `<div><strong>${CS.esc(a)}</strong><span>${CS.esc(b)}</span></div>`).join("")}</div>
+        ${p.colors && p.colors.length ? `<span class="opt-label">Colour: <span id="color-name">${CS.esc(state.color)}</span></span>
+          <div class="swatches" id="colors">${p.colors.map((c, i) => `<button class="opt" aria-pressed="${i === 0}" data-c="${CS.esc(c)}">${CS.esc(c)}</button>`).join("")}</div>` : ""}
+        ${isVehicle ? `<span class="opt-label">How would you like to pay?</span>
+          <div class="modes" id="modes">
+            <button class="opt mode-card" data-m="booking" aria-pressed="true"><strong>Reserve for ${CS.inr(p.booking)}</strong><span>Refundable. Balance at delivery.</span></button>
+            <button class="opt mode-card" data-m="full" aria-pressed="false"><strong>Pay in full ${CS.inr(p.price)}</strong><span>Priority delivery slot.</span></button>
+          </div>` : ""}
+        <div class="pd-price"><span class="price" id="price"></span><span class="muted" id="price-note"></span></div>
+        <div class="muted" style="font-size:13.5px">Ex-showroom price ${CS.inr(p.price)}, inclusive of GST</div>
+        <div class="pd-buy">
+          ${!isVehicle && !isService ? `<div class="qty"><button aria-label="Decrease" data-q="-1">&minus;</button><input id="qty" type="number" value="1" min="1" max="10" aria-label="Quantity"><button aria-label="Increase" data-q="1">+</button></div>` : ""}
+          <button class="btn btn-ghost btn-lg" id="add">Add to cart</button>
+          <button class="btn btn-primary btn-lg" id="buy">${isVehicle ? "Reserve now" : isService ? "Book package" : "Buy now"}</button>
+        </div>
+        <div class="assure">
+          <div><i class="ph-fill ph-shield-check"></i>Secure payment through our payment partner</div>
+          <div><i class="ph-fill ph-arrow-counter-clockwise"></i>${isVehicle ? "Booking amount fully refundable before dispatch" : isService ? "Reschedule or cancel up to 48 hours before kickoff" : "7-day replacement on manufacturing defects"}</div>
+          <div><i class="ph-fill ph-headset"></i>Talk to a specialist: <a href="contact.html" style="text-decoration:underline">contact us</a></div>
+        </div>
+      </div>
+    </div>`;
+
+  const priceEl = document.getElementById("price"), noteEl = document.getElementById("price-note");
+  function update() {
+    const unit = state.mode === "booking" ? p.booking : p.price;
+    priceEl.textContent = CS.inr(unit * state.qty);
+    noteEl.textContent = state.mode === "booking" ? "due today" : (state.qty > 1 ? `${state.qty} x ${CS.inr(unit)}` : "");
+  }
+  update();
+
+  root.addEventListener("click", (e) => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.i !== undefined) {
+      document.querySelectorAll(".thumbs button").forEach(b => b.setAttribute("aria-pressed", b === t));
+      document.getElementById("main-img").innerHTML = CS.media(gallery[+t.dataset.i], p.name, "gallery-main", p.name);
+    }
+    if (t.dataset.c) { state.color = t.dataset.c; document.getElementById("color-name").textContent = state.color; document.querySelectorAll("#colors .opt").forEach(b => b.setAttribute("aria-pressed", b === t)); }
+    if (t.dataset.m) { state.mode = t.dataset.m; document.querySelectorAll("#modes .opt").forEach(b => b.setAttribute("aria-pressed", b === t)); update(); }
+    if (t.dataset.q) { const i = document.getElementById("qty"); state.qty = Math.max(1, Math.min(10, (+i.value || 1) + +t.dataset.q)); i.value = state.qty; update(); }
+    if (t.id === "add" || t.id === "buy") {
+      CS.cart.add(p.id, { qty: state.qty, mode: state.mode, color: state.color });
+      if (t.id === "buy") location.href = "checkout.html";
+      else CS.toast(`${p.name} added to cart`, { href: "cart.html", label: "View cart" });
+    }
+  });
+  const qtyIn = document.getElementById("qty");
+  if (qtyIn) qtyIn.addEventListener("change", () => { state.qty = Math.max(1, Math.min(10, +qtyIn.value || 1)); qtyIn.value = state.qty; update(); });
+
+  const rel = CS.products.filter(x => x.division === p.division && x.id !== p.id).slice(0, 3);
+  if (rel.length) { document.getElementById("related-wrap").hidden = false; document.getElementById("related").innerHTML = rel.map(CS.productCard).join(""); CS.reveal(); }
+})();
+</script>
+</body>
+</html>

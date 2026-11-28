@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact us | Clickin Soft</title>
+  <meta name="description" content="Contact Clickin Soft for IT services, drone demos, test rides and fleet enquiries. KPHB, Kukatpally, Hyderabad.">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="contact">
+<div id="site-header"></div>
+<main class="wrap">
+  <section class="page-hero" style="padding-bottom:40px">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>Contact</span></nav>
+    <h1>Talk to our team</h1>
+    <p class="lead">Tell us what you need. A specialist from the right division replies within one working day.</p>
+  </section>
+
+  <div class="contact-layout">
+    <div class="contact-cards">
+      <div class="contact-card"><i class="ph ph-map-pin"></i><div><h4>Head office &amp; experience centre</h4><p>#410, 4th Floor, Manjeera Majestic Commercial, KPHB, Kukatpally, Hyderabad, Telangana 500072</p></div></div>
+      <div class="contact-card"><i class="ph ph-envelope-simple"></i><div><h4>Email</h4><p>sales@clickinsoft.example<br>support@clickinsoft.example</p></div></div>
+      <div class="contact-card"><i class="ph ph-phone"></i><div><h4>Phone</h4><p>+91 90000 00000 (demo number)<br>Mon to Sat, 10 am to 7 pm</p></div></div>
+      <div class="map"><iframe title="Map of Clickin Soft office" loading="lazy" referrerpolicy="no-referrer-when-downgrade"
+        src="https://maps.google.com/maps?q=Manjeera%20Majestic%20Commercial%20KPHB%20Hyderabad&z=15&output=embed"></iframe></div>
+    </div>
+
+    <form class="panel" id="enquiry" novalidate>
+      <div id="form-body">
+        <h3>Send an enquiry</h3>
+        <div class="form-grid">
+          <div class="field"><label for="name">Full name</label><input class="input" id="name" autocomplete="name" data-validate="required"><span class="err">Please enter your name.</span></div>
+          <div class="field"><label for="phone">Mobile number</label><input class="input" id="phone" inputmode="tel" autocomplete="tel" data-validate="required phone"><span class="err">Enter a valid 10 digit mobile number.</span></div>
+          <div class="field"><label for="email">Email</label><input class="input" id="email" type="email" autocomplete="email" data-validate="required email"><span class="err">Enter a valid email address.</span></div>
+          <div class="field"><label for="company">Company (optional)</label><input class="input" id="company" autocomplete="organization"></div>
+          <div class="field full"><label for="interest">I am interested in</label>
+            <select class="input" id="interest" data-validate="required">
+              <option value="">Select a topic</option>
+              <option>IT services</option><option>Drone demo</option><option>Drone purchase</option><option>Drone as a service</option>
+              <option>Test ride</option><option>Scooter fleet</option><option>Dealership</option><option>Careers</option><option>Support</option><option>Other</option>
+            </select><span class="err">Please choose a topic.</span></div>
+          <div class="field full"><label for="message">Message</label><textarea class="input" id="message" data-validate="required" placeholder="Tell us about your requirement, location and timeline"></textarea><span class="err">Please add a short message.</span></div>
+          <!-- honeypot for spam bots -->
+          <input type="text" id="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+          <label class="check full"><input type="checkbox" id="consent" data-validate="required"><span>I agree to be contacted about my enquiry as described in the <a href="privacy.html" style="text-decoration:underline">privacy policy</a>.</span></label>
+          <div class="field full" style="margin-top:-10px"><span class="err">Please give consent so we can reply.</span></div>
+        </div>
+        <button class="btn btn-primary btn-lg" style="margin-top:24px" id="send">Send enquiry</button>
+      </div>
+    </form>
+  </div>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+  const form = document.getElementById("enquiry");
+  const pre = CS.qs("interest");
+  if (pre) { const sel = document.getElementById("interest"); [...sel.options].forEach(o => { if (o.text.toLowerCase() === pre.toLowerCase()) sel.value = o.text; }); }
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (document.getElementById("website").value) return; // bot
+    if (!CS.validate(form)) return;
+    const btn = document.getElementById("send");
+    btn.disabled = true; btn.textContent = "Sending...";
+    const data = {}; ["name", "phone", "email", "company", "interest", "message"].forEach(k => data[k] = document.getElementById(k).value.trim());
+    setTimeout(() => {
+      const enq = CS.saveEnquiry(data);
+      document.getElementById("form-body").innerHTML = `<div style="text-align:center;padding:32px 8px">
+        <div class="status-icon ok"><i class="ph ph-check"></i></div>
+        <h3>Thank you, ${CS.esc(data.name.split(" ")[0])}</h3>
+        <p class="muted" style="margin:10px auto 24px;max-width:42ch">Your enquiry ${enq.id} has reached our ${CS.esc(data.interest)} team. We will reply to ${CS.esc(data.email)} within one working day.</p>
+        <a class="btn btn-ghost" href="index.html">Back to home</a></div>`;
+    }, 800);
+  });
+</script>
+</body>
+</html>

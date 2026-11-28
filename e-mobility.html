@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Electric Scooters | Clickin Volt | Clickin Soft</title>
+  <meta name="description" content="Clickin Volt electric scooters: city, performance, fleet and low-speed models with removable batteries. Book a test ride in Hyderabad.">
+  <link rel="icon" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..800&family=Geist+Mono:wght@400..600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body data-page="e-mobility">
+<div id="site-header"></div>
+<main>
+  <section class="page-hero">
+    <div class="wrap page-hero-split">
+      <div class="hero-in">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="index.html">Home</a><span>/</span><span>E-Mobility</span></nav>
+        <h1>Clickin Volt. Electric scooters for real Indian roads.</h1>
+        <p class="lead">Removable batteries, honest range figures and a service network that answers the phone.</p>
+        <div class="hero-ctas" style="margin-top:28px">
+          <a class="btn btn-primary btn-lg" href="#models">Compare models</a>
+          <a class="btn btn-ghost btn-lg" href="contact.html?interest=Test%20ride">Book a test ride</a>
+        </div>
+      </div>
+      <div data-img="cityRide" data-alt="Electric scooter on a city street" data-fallback="Clickin Volt"></div>
+    </div>
+  </section>
+
+  <section class="section" id="models">
+    <div class="wrap">
+      <h2 class="reveal">Choose your Volt</h2>
+      <p class="lead reveal" style="margin-top:12px">Reserve online from &#8377;1,999. Final price includes GST. State subsidies, where available, are applied at delivery.</p>
+      <div class="product-grid" id="grid" style="margin-top:36px"></div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="bento" style="margin-top:0">
+        <div class="tile tile-a reveal">
+          <div data-img="charging" data-alt="Electric vehicle charging station" data-fallback="Charging"></div>
+          <h3>Charge it like a phone</h3>
+          <p>Volt City and Volt Lite batteries lift out in seconds and charge from any 5 A home socket.</p>
+        </div>
+        <div class="tile tile-b tile-solid reveal" style="--i:1">
+          <h3>Connected from day one</h3>
+          <p style="color:inherit;opacity:.9">Live location, ride stats, geofence alerts and remote immobiliser in the Volt app.</p>
+        </div>
+        <div class="tile tile-c reveal" style="--i:2">
+          <div data-img="logistics" data-alt="Two-wheeler traffic on an Indian road" data-fallback="Fleet"></div>
+          <h3>Fleet programme</h3>
+          <p>Volume pricing, battery swapping and FleetOS telematics for delivery businesses.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="background:var(--surface-2);border-block:1px solid var(--line)">
+    <div class="wrap">
+      <span class="eyebrow">Ownership</span>
+      <h2 class="reveal" style="margin-top:12px">From reservation to the road</h2>
+      <div class="steps">
+        <div class="step reveal"><h4>Reserve online</h4><p>Pay a refundable booking amount and pick your colour.</p></div>
+        <div class="step reveal" style="--i:1"><h4>Test ride</h4><p>Ride it at our experience centre or ask for a doorstep test ride.</p></div>
+        <div class="step reveal" style="--i:2"><h4>Finance and paperwork</h4><p>We handle registration, insurance and finance partners for you.</p></div>
+        <div class="step reveal" style="--i:3"><h4>Delivery</h4><p>Collect at the centre or get it delivered home with a walkthrough.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap">
+      <h2 class="reveal">Common questions</h2>
+      <div class="faq">
+        <details><summary>How is the range measured?<i class="ph ph-plus"></i></summary><p>Range figures are IDC (Indian Driving Cycle) values. Real-world range depends on rider weight, speed, terrain and riding mode. Expect around 75 to 85 percent of IDC range in daily city riding.</p></details>
+        <details><summary>What warranty do I get?<i class="ph ph-plus"></i></summary><p>Each model carries a vehicle and battery warranty listed on its product page, with an optional extended warranty at delivery.</p></details>
+        <details><summary>Can I cancel my reservation?<i class="ph ph-plus"></i></summary><p>Yes. The booking amount is refunded in full to the original payment method if you cancel before invoicing.</p></details>
+        <details><summary>Do you deliver outside Hyderabad?<i class="ph ph-plus"></i></summary><p>Deliveries currently cover Telangana and Andhra Pradesh, with Karnataka and Tamil Nadu planned for 2027.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="wrap">
+      <div class="cta-band reveal">
+        <div><h2>Ten minutes on a Volt says more than this page.</h2><p>Test rides run seven days a week at KPHB, Kukatpally.</p></div>
+        <div class="actions"><a class="btn btn-dark btn-lg" href="contact.html?interest=Test%20ride">Book a test ride</a></div>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/js/data.js"></script>
+<script src="assets/js/app.js"></script>
+<script>
+  document.getElementById("grid").innerHTML = CS.products.filter(p => p.division === "e-mobility").map(CS.productCard).join("");
+  CS.reveal();
+</script>
+</body>
+</html>
